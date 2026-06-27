@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calistenie – Program 7 Zile</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e0e0e;--surface:#161616;--card:#1c1c1c;--border:#2a2a2a;
+  --accent:#c8f542;--accent2:#8fbd20;--text:#e8e8e8;--muted:#888;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;min-height:100vh;padding-bottom:60px}
+
+/* HERO */
+.hero{background:linear-gradient(160deg,#131313 0%,#0e0e0e 60%);border-bottom:1px solid var(--border);padding:44px 20px 36px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:400px;height:400px;background:radial-gradient(circle,rgba(200,245,66,0.07) 0%,transparent 70%);pointer-events:none}
+.hero-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:10px}
+.hero h1{font-size:clamp(46px,11vw,86px);line-height:0.92;letter-spacing:2px;color:#fff;font-weight:900;text-transform:uppercase}
+.hero h1 span{color:var(--accent)}
+.hero p{margin-top:14px;color:var(--muted);font-size:14px;max-width:340px;margin-left:auto;margin-right:auto;line-height:1.6}
+.hero-stats{display:flex;justify-content:center;gap:28px;margin-top:28px}
+.stat{text-align:center}
+.stat-num{font-size:32px;color:var(--accent);line-height:1;font-weight:900}
+.stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* PROGRESS */
+.prog-wrap{max-width:640px;margin:0 auto;padding:20px 20px 0}
+.prog-header{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}
+.prog-track{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);border-radius:2px;width:0%;transition:width 0.4s}
+
+/* TABS */
+.tabs-wrap{max-width:640px;margin:0 auto;padding:20px 20px 0;overflow-x:auto;scrollbar-width:none}
+.tabs-wrap::-webkit-scrollbar{display:none}
+.tabs{display:flex;gap:8px;width:max-content;min-width:100%}
+.tab{padding:8px 15px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;position:relative;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tab.active{background:var(--accent);color:#0e0e0e;border-color:var(--accent)}
+.tab.rest{background:#1a1a1a;color:#555;border-color:#222;font-style:italic}
+.tab.done::after{content:'✓';position:absolute;top:-5px;right:-5px;width:15px;height:15px;background:var(--accent);color:#0e0e0e;border-radius:50%;font-size:8px;display:flex;align-items:center;justify-content:center;font-weight:900}
+
+/* CONTENT */
+.content{max-width:640px;margin:20px auto 0;padding:0 20px}
+
+/* DAY HEADER */
+.day-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.day-title{font-size:32px;font-weight:900;text-transform:uppercase;color:#fff;line-height:1}
+.day-focus{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:2px;font-weight:700;margin-top:4px}
+.done-btn{flex-shrink:0;padding:9px 16px;background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.done-btn.active{background:var(--accent);color:#0e0e0e}
+
+/* REST */
+.rest-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:44px 20px;text-align:center}
+.rest-card .icon{font-size:44px;margin-bottom:14px}
+.rest-card h2{font-size:26px;font-weight:900;text-transform:uppercase;color:#fff;margin-bottom:8px}
+.rest-card p{color:var(--muted);font-size:14px;line-height:1.6;max-width:300px;margin:0 auto}
+
+/* SECTION LABEL */
+.sec-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:18px 0 8px}
+
+/* WARMUP / COOLDOWN */
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 16px;font-size:13px;color:var(--muted);line-height:1.6}
+.info-card strong{color:var(--text)}
+
+/* EXERCISES */
+.exercises{display:flex;flex-direction:column;gap:9px}
+.ex-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.ex-card.done-ex{border-color:var(--accent2);background:rgba(143,189,32,0.06)}
+.ex-row{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.ex-check{width:26px;height:26px;border:2px solid var(--border);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.ex-card.done-ex .ex-check{background:var(--accent);border-color:var(--accent);color:#0e0e0e}
+.ex-info{flex:1;min-width:0}
+.ex-name{font-weight:700;font-size:14px;color:var(--text)}
+.ex-detail{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+.ex-rest-txt{color:#444}
+.ex-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ex-sets{font-size:18px;color:var(--accent);font-weight:900;text-align:right;line-height:1}
+.ex-sets small{display:block;font-size:9px;color:var(--muted);font-weight:500;letter-spacing:1px;text-transform:uppercase}
+.demo-btn{background:rgba(200,245,66,0.1);border:1px solid rgba(200,245,66,0.25);color:var(--accent);border-radius:6px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;text-decoration:none;display:inline-flex;align-items:center;gap:3px}
+.demo-btn:active{background:rgba(200,245,66,0.2)}
+
+/* TIPS */
+.tips{margin-top:20px;background:rgba(200,245,66,0.04);border:1px solid rgba(200,245,66,0.16);border-radius:10px;padding:14px 16px;margin-bottom:4px}
+.tips h4{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--accent);margin-bottom:8px;font-weight:700}
+.tips ul{padding-left:16px}
+.tips li{font-size:13px;color:var(--muted);line-height:1.7}
+.tips li strong{color:var(--text)}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Program 7 Zile</div>
+  <h1>CALISTENIE<br><span>DE LA ZERO</span></h1>
+  <p>Fără sală. Fără echipament. Construiește forță reală folosind doar greutatea corpului tău — conceput pentru începători completi.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">7</div><div class="stat-label">Zile</div></div>
+    <div class="stat"><div class="stat-num">5</div><div class="stat-label">Antrenamente</div></div>
+    <div class="stat"><div class="stat-num">30–40</div><div class="stat-label">Min/sesiune</div></div>
+  </div>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-header"><span>Progres Săptămânal</span><span id="prog-txt">0 / 5 finalizate</span></div>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+</div>
+
+<div class="tabs-wrap"><div class="tabs" id="tabs"></div></div>
+<div class="content" id="content"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+var YT = {
+  "Flotări la Perete":                  "wall push ups tutorial beginners",
+  "Flotări pe Scaun (Înclinat)":        "incline push ups chair tutorial beginners",
+  "Flotări Pike":                       "pike push ups tutorial proper form",
+  "Dips la Scaun (Triceps)":            "tricep dips chair tutorial beginners",
+  "Plank (Menținere)":                  "plank hold exercise tutorial proper form",
+  "Genuflexiuni cu Greutatea Corpului": "bodyweight squat tutorial proper form beginners",
+  "Fandări Înapoi":                     "reverse lunge tutorial beginners",
+  "Poduri Fesieri":                     "glute bridge exercise tutorial beginners",
+  "Ridicări pe Vârfuri":                "standing calf raises tutorial beginners",
+  "Dead Bug":                           "dead bug exercise core tutorial",
+  "Flotări pe Podea":                   "push ups proper form tutorial beginners",
+  "Genuflexiuni cu Săritură":           "jump squat exercise tutorial beginners",
+  "Superman (Menținere)":               "superman exercise back hold tutorial",
+  "Mountain Climbers":                  "mountain climbers exercise tutorial",
+  "Bear Crawl (Mers pe 4 Labe)":        "bear crawl exercise tutorial beginners",
+  "Hollow Body Hold":                   "hollow body hold tutorial beginners",
+  "Plank Lateral":                      "side plank exercise tutorial beginners",
+  "Ridicări de Picioare":               "lying leg raises tutorial beginners abs",
+  "Inchworms":                          "inchworm exercise tutorial full body",
+  "Întindere Șold 90/90":               "90 90 hip stretch mobility tutorial",
+  "Circuit ×3 — Flotări":              "push ups proper form tutorial beginners",
+  "Circuit — Genuflexiuni":             "bodyweight squat tutorial proper form",
+  "Circuit — Plank":                    "plank hold exercise tutorial",
+  "Circuit — Poduri Fesieri":           "glute bridge exercise tutorial",
+  "Circuit — Mountain Climbers":        "mountain climbers exercise tutorial"
+};
+
+var DAYS = [
+  {
+    label:"Lun",title:"Ziua 1",focus:"Împingeri — Partea Superioară",rest:false,
+    warmup:"<strong>5 min:</strong> 30s rotații brațe → 30s rulări umeri → 30s rotații gât → 1 min alergare ușoară pe loc → 30s rotații încheieturi → 1 min genuflexiuni lente",
+    ex:[
+      {n:"Flotări la Perete",d:"Mâinile pe perete, lățimea umerilor. Ideal pentru a învăța forma corectă.",s:"3×12",r:"60s pauză"},
+      {n:"Flotări pe Scaun (Înclinat)",d:"Mâinile pe marginea scaunului sau mesei. Mai greu decât peretele, mai ușor decât podeaua.",s:"3×10",r:"60s pauză"},
+      {n:"Flotări Pike",d:"Șoldurile sus în V inversat. Vizează umerii. Controlează coborârea.",s:"3×8",r:"60s pauză"},
+      {n:"Dips la Scaun (Triceps)",d:"Mâinile pe marginea scaunului din spate, coboară până la 90°, împinge înapoi.",s:"3×10",r:"60s pauză"},
+      {n:"Plank (Menținere)",d:"Antebrațele pe podea, corpul drept ca o scândură. Nu lăsa șoldurile să cadă.",s:"3×20s",r:"45s pauză"}
+    ],
+    cooldown:"<strong>5 min:</strong> Întindere piept în tocul ușii (30s fiecare parte) → Întindere umăr peste corp → Poza copilului → Cat-cow x 10 repetări",
+    tips:["Concentrează-te pe <strong>formă, nu pe numărul de repetări</strong> — lent și controlat bate rapid și greșit.","Dacă flotările la perete sunt prea ușoare, treci direct la cele înclinate.","Respectă exact 60s pauză între serii — folosește un cronometru."]
+  },
+  {
+    label:"Mar",title:"Ziua 2",focus:"Picioare și Abdomen",rest:false,
+    warmup:"<strong>5 min:</strong> 1 min mers pe loc → 30s rotații șolduri → 30s balansări picior fiecare parte → 30s rotații glezne → 1 min genuflexiuni lente → 30s poduri fesieri",
+    ex:[
+      {n:"Genuflexiuni cu Greutatea Corpului",d:"Picioarele la lățimea umerilor, lasă-te înapoi ca pe un scaun, împinge prin călcâie.",s:"3×15",r:"60s pauză"},
+      {n:"Fandări Înapoi",d:"Pasul unui picior înapoi, genunchiul din spate spre podea, revino. Alternează.",s:"3×10/pic",r:"60s pauză"},
+      {n:"Poduri Fesieri",d:"Culcat pe spate, picioarele plate, ridică șoldurile, strânge fesele sus, coboară lent.",s:"3×15",r:"60s pauză"},
+      {n:"Ridicări pe Vârfuri",d:"Stai pe marginea unei trepte sau pe podea, ridică-te pe vârfuri, coboară lent.",s:"3×20",r:"45s pauză"},
+      {n:"Dead Bug",d:"Culcat pe spate, brațele sus, picioarele la 90°. Coboară brațul și piciorul opus, revino, schimbă.",s:"3×8/parte",r:"45s pauză"}
+    ],
+    cooldown:"<strong>5 min:</strong> Întindere cvadriceps în picioare (30s fiecare) → Întindere ischiogambieri așezat → Întindere fesier figura 4 → Răsucire spinală culcat",
+    tips:["La genuflexiuni, ține <strong>pieptul ridicat și genunchii deasupra degetelor</strong>.","Poduri fesieri: ține 1 secundă sus la fiecare repetare.","Dead bug este lent și intenționat — expiră când cobori membrele."]
+  },
+  {label:"Mie",title:"Ziua 3",focus:"Recuperare Activă",rest:true},
+  {
+    label:"Joi",title:"Ziua 4",focus:"Forță Corp Complet",rest:false,
+    warmup:"<strong>5 min:</strong> 1 min jumping jacks → 30s rotații șolduri → 30s balansări brațe → 30s răsuciri trunchi → 1 min genunchi sus (lent) → 30s inchworms",
+    ex:[
+      {n:"Flotări pe Podea",d:"Flotări standard pe podea. Ține corpul rigid de la cap la picioare.",s:"3×8",r:"60s pauză"},
+      {n:"Genuflexiuni cu Săritură",d:"Coboară în genuflexiune, explodează în sus, aterizează moale cu genunchii îndoiți.",s:"3×10",r:"60s pauză"},
+      {n:"Superman (Menținere)",d:"Culcat pe burtă, ridică brațele și picioarele simultan. Strânge spatele.",s:"3×10s",r:"45s pauză"},
+      {n:"Mountain Climbers",d:"În poziție de plank, aduce genunchii alternativ spre piept în ritm controlat.",s:"3×20s",r:"45s pauză"},
+      {n:"Bear Crawl (Mers pe 4 Labe)",d:"Pe mâini și picioare (genunchii la 2cm de podea), 4 pași înainte, 4 înapoi.",s:"3×30s",r:"60s pauză"}
+    ],
+    cooldown:"<strong>5 min:</strong> Întindere Cobra → Poza copilului → Întindere flexori șold în genunchi → Deschizător piept-umeri → Rulare corp complet",
+    tips:["<strong>Calitatea bate cantitatea</strong> — dacă forma se strică, oprește seria.","Bear crawl este surprinzător de greu. Mergi lent, rămâi controlat.","Genuflexiuni cu săritură: aterizează cât mai silențios — asta înseamnă că absoarbi corect forța."]
+  },
+  {
+    label:"Vin",title:"Ziua 5",focus:"Abdomen și Mobilitate",rest:false,
+    warmup:"<strong>5 min:</strong> 1 min alergare lentă pe loc → cat-cow x 10 → 30s cea mai mare întindere din lume pe fiecare parte → 30s poduri fesieri → 30s dead bug",
+    ex:[
+      {n:"Hollow Body Hold",d:"Culcat pe spate, apasă spatele inferior pe podea, ridică picioarele la 30°, brațele sus. Menține.",s:"3×15s",r:"45s pauză"},
+      {n:"Plank Lateral",d:"Un antebraț pe podea, corpul în linie dreaptă. Șoldurile sus, nu lăsa să cadă. Menține pe fiecare parte.",s:"3×15s/p",r:"45s pauză"},
+      {n:"Ridicări de Picioare",d:"Culcat pe spate, mâinile sub spatele inferior, ridică picioarele drepte la 90°, coboară lent.",s:"3×10",r:"45s pauză"},
+      {n:"Inchworms",d:"Îndoaie-te din șolduri, mergi cu mâinile în plank, ține 2s, întoarce-te. Combină întinderea cu forța.",s:"3×8",r:"45s pauză"},
+      {n:"Întindere Șold 90/90",d:"Stai pe podea, ambele picioare la 90°. Rotește între părți ținând 30s.",s:"3×30s/p",r:"30s pauză"}
+    ],
+    cooldown:"<strong>5 min:</strong> Întindere porumbel pe fiecare parte (45s) → Îndoire față în față așezat → Întinderi gât → Respirație diafragmatică (2 min)",
+    tips:["Hollow body: <strong>apasă spatele inferior PE podea</strong> — asta e cheia.","Plank lateral: dacă e prea greu, ține genunchiul de jos pe podea.","Această sesiune e jumătate forță, jumătate mobilitate. Nu grăbi întinderile."]
+  },
+  {
+    label:"Sâm",title:"Ziua 6",focus:"Circuit Corp Complet",rest:false,
+    warmup:"<strong>5 min:</strong> 2 min alergare ușoară → rotații brațe → balansări șolduri → fandări dinamice x 10 → încălzire umeri",
+    ex:[
+      {n:"Circuit ×3 — Flotări",d:"Fă toate 5 exercițiile consecutiv cu pauză minimă. Odihnă 2 min între circuite.",s:"×10",r:"Direct următor"},
+      {n:"Circuit — Genuflexiuni",d:"Genuflexiuni complete cu greutatea corpului, controlate. Împinge prin călcâie.",s:"×12",r:"Direct următor"},
+      {n:"Circuit — Plank",d:"Ține poziția de plank solid. Respiră. Nu lăsa șoldurile să cadă.",s:"×25s",r:"Direct următor"},
+      {n:"Circuit — Poduri Fesieri",d:"Rapid dar controlat. Strânge fesele sus.",s:"×12",r:"Direct următor"},
+      {n:"Circuit — Mountain Climbers",d:"Aduce genunchii puternic. Ține șoldurile la nivel.",s:"×20s",r:"2 min, repetă"}
+    ],
+    cooldown:"<strong>5 min:</strong> Scuturare corp complet → Deschizător piept → Îndoire față → Întindere flexori șold → Poza copilului → Respirație în cutie (4s inspirație, 4s menținere, 4s expirație)",
+    tips:["Antrenamentul circuit îți ridică <strong>ritmul cardiac</strong> — aceasta este ziua ta de condiție fizică.","Dacă nu poți termina un circuit complet, odihnește-te și revino.","La Runda 3 trebuie să fie greu. Acesta este scopul."]
+  },
+  {label:"Dum",title:"Ziua 7",focus:"Odihnă și Recuperare",rest:true}
+];
+
+// ── STATE (in-memory only — no localStorage needed) ───────────────────────────
+var state = { cur: 0, doneDays: {}, doneEx: {} };
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function ytURL(q){ return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q); }
+
+function updateProgress(){
+  var total = DAYS.filter(function(d){return !d.rest;}).length;
+  var done  = Object.keys(state.doneDays).filter(function(k){return state.doneDays[k];}).length;
+  document.getElementById('prog-fill').style.width = Math.round(done/total*100) + '%';
+  document.getElementById('prog-txt').textContent = done + ' / ' + total + ' finalizate';
+}
+
+// ── RENDER TABS ───────────────────────────────────────────────────────────────
+function renderTabs(){
+  var el = document.getElementById('tabs');
+  el.innerHTML = '';
+  DAYS.forEach(function(d,i){
+    var b = document.createElement('button');
+    var cls = 'tab';
+    if(i === state.cur) cls += ' active';
+    if(d.rest) cls += ' rest';
+    if(state.doneDays[i]) cls += ' done';
+    b.className = cls;
+    b.textContent = d.label;
+    b.onclick = function(){ state.cur = i; render(); };
+    el.appendChild(b);
+  });
+}
+
+// ── RENDER DAY ────────────────────────────────────────────────────────────────
+function render(){
+  renderTabs();
+  updateProgress();
+  var day = DAYS[state.cur];
+  var el  = document.getElementById('content');
+
+  if(day.rest){
+    el.innerHTML =
+      '<div class="rest-card">' +
+        '<div class="icon">😴</div>' +
+        '<h2>' + day.title + ' — Zi de Odihnă</h2>' +
+        '<p>Mușchii cresc în recuperare, nu în antrenament. Dormi bine, mănâncă proteine și mergi la o plimbare dacă simți nevoia. L-ai meritat.</p>' +
+      '</div>';
+    return;
+  }
+
+  var key = 'e' + state.cur;
+  if(!state.doneEx[key]) state.doneEx[key] = {};
+  var isDayDone = !!state.doneDays[state.cur];
+
+  var exHTML = day.ex.map(function(e,i){
+    var isDone = !!state.doneEx[key][i];
+    var q = YT[e.n];
+    return (
+      '<div class="ex-card' + (isDone?' done-ex':'') + '" id="ec'+i+'">' +
+        '<div class="ex-row" onclick="chk('+i+')">' +
+          '<div class="ex-check">' + (isDone?'✓':'') + '</div>' +
+          '<div class="ex-info">' +
+            '<div class="ex-name">' + e.n + '</div>' +
+            '<div class="ex-detail">' + e.d + ' <span class="ex-rest-txt">• ' + e.r + '</span></div>' +
+          '</div>' +
+          '<div class="ex-right">' +
+            (q ? '<a class="demo-btn" href="' + ytURL(q) + '" target="_blank" onclick="event.stopPropagation()">▶ Demo</a>' : '') +
+            '<div class="ex-sets">' + e.s + '<small>serii</small></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join('');
+
+  var tipsHTML = day.tips.map(function(t){return '<li>'+t+'</li>';}).join('');
+
+  el.innerHTML =
+    '<div class="day-hdr">' +
+      '<div><div class="day-title">'+day.title+'</div><div class="day-focus">'+day.focus+'</div></div>' +
+      '<button class="done-btn'+(isDayDone?' active':'')+'" onclick="doneDay()">'+
+        (isDayDone?'✓ Finalizat':'Marchează Finalizat')+
+      '</button>' +
+    '</div>' +
+    '<div class="sec-label">Încălzire</div>' +
+    '<div class="info-card">'+day.warmup+'</div>' +
+    '<div class="sec-label">Exerciții</div>' +
+    '<div class="exercises">'+exHTML+'</div>' +
+    '<div class="sec-label">Revenire</div>' +
+    '<div class="info-card">'+day.cooldown+'</div>' +
+    '<div class="tips"><h4>💡 Sfaturi Antrenor</h4><ul>'+tipsHTML+'</ul></div>';
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────────────────────
+function chk(i){
+  var key = 'e' + state.cur;
+  if(!state.doneEx[key]) state.doneEx[key] = {};
+  state.doneEx[key][i] = !state.doneEx[key][i];
+  render();
+}
+
+function doneDay(){
+  state.doneDays[state.cur] = !state.doneDays[state.cur];
+  render();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
